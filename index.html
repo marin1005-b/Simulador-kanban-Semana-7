@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Kanban Pro - Prado Verde</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #111;
+    color: white;
+    margin: 0;
+}
+
+header {
+    background: #f4d35e; /* amarillo suave */
+    color: black;
+    text-align: center;
+    padding: 15px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.board {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+}
+
+.column {
+    flex: 1;
+    background: #222;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.column h2 {
+    text-align: center;
+    color: #f4d35e;
+}
+
+.card {
+    background: #f4d35e;
+    color: black;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: grab;
+}
+
+.progress-card {
+    height: 8px;
+    background: black;
+    margin-top: 5px;
+}
+
+.progress-fill {
+    height: 8px;
+    background: green;
+    width: 0%;
+}
+
+#globalProgress {
+    height: 20px;
+    background: black;
+}
+
+#globalFill {
+    height: 20px;
+    background: #f4d35e;
+    width: 0%;
+    text-align: center;
+    color: black;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>Kanban Scrum - Restaurante Prado Verde</header>
+
+<div id="globalProgress">
+    <div id="globalFill">0%</div>
+</div>
+
+<div class="board">
+
+<!-- TO DO -->
+<div class="column" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h2>📋 Por hacer</h2>
+
+<!-- 1 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Planificación del proyecto</h4>
+<label><input type="checkbox" onchange="update()"> Definir alcance</label><br>
+<label><input type="checkbox" onchange="update()"> Crear cronograma</label><br>
+<label><input type="checkbox" onchange="update()"> Asignar roles</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+<!-- 2 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Investigación de mercado</h4>
+<label><input type="checkbox" onchange="update()"> Analizar competencia</label><br>
+<label><input type="checkbox" onchange="update()"> Identificar clientes</label><br>
+<label><input type="checkbox" onchange="update()"> Evaluar demanda</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+<!-- 3 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Modelo de negocio</h4>
+<label><input type="checkbox" onchange="update()"> Definir propuesta</label><br>
+<label><input type="checkbox" onchange="update()"> Establecer precios</label><br>
+<label><input type="checkbox" onchange="update()"> Definir costos</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+<!-- 4 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Proveedores</h4>
+<label><input type="checkbox" onchange="update()"> Buscar proveedores</label><br>
+<label><input type="checkbox" onchange="update()"> Negociar precios</label><br>
+<label><input type="checkbox" onchange="update()"> Seleccionar proveedor</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+<!-- 5 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Adecuación del local</h4>
+<label><input type="checkbox" onchange="update()"> Diseño espacio</label><br>
+<label><input type="checkbox" onchange="update()"> Compra mobiliario</label><br>
+<label><input type="checkbox" onchange="update()"> Instalación</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+<!-- 6 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Diseño del menú</h4>
+<label><input type="checkbox" onchange="update()"> Crear recetas</label><br>
+<label><input type="checkbox" onchange="update()"> Validar nutrición</label><br>
+<label><input type="checkbox" onchange="update()"> Costeo</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+<!-- 7 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Marketing</h4>
+<label><input type="checkbox" onchange="update()"> Crear redes</label><br>
+<label><input type="checkbox" onchange="update()"> Publicidad</label><br>
+<label><input type="checkbox" onchange="update()"> Promociones</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+<!-- 8 -->
+<div class="card" draggable="true" ondragstart="drag(event)">
+<h4>Operación inicial</h4>
+<label><input type="checkbox" onchange="update()"> Prueba piloto</label><br>
+<label><input type="checkbox" onchange="update()"> Atención cliente</label><br>
+<label><input type="checkbox" onchange="update()"> Ajustes finales</label>
+<div class="progress-card"><div class="progress-fill"></div></div>
+</div>
+
+</div>
+
+<!-- DOING -->
+<div class="column" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h2>⚙️ En proceso</h2>
+</div>
+
+<!-- DONE -->
+<div class="column" id="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h2>✅ Hecho</h2>
+</div>
+
+</div>
+
+<script>
+
+let dragged = null;
+
+function drag(ev) {
+    dragged = ev.target;
+}
+
+function allowDrop(ev) {
+    ev.preventDefault();
+}
+
+function drop(ev) {
+    ev.preventDefault();
+    let column = ev.target.closest(".column");
+    if (column && dragged) {
+        column.appendChild(dragged); // ✅ mueve, no duplica
+    }
+}
+
+function update() {
+
+    let cards = document.querySelectorAll(".card");
+
+    let totalChecks = 0;
+    let totalDone = 0;
+
+    cards.forEach(card => {
+        let checks = card.querySelectorAll("input");
+        let done = card.querySelectorAll("input:checked");
+
+        totalChecks += checks.length;
+        totalDone += done.length;
+
+        let percent = (done.length / checks.length) * 100 || 0;
+        card.querySelector(".progress-fill").style.width = percent + "%";
+    });
+
+    let global = Math.round((totalDone / totalChecks) * 100) || 0;
+
+    let bar = document.getElementById("globalFill");
+    bar.style.width = global + "%";
+    bar.innerHTML = global + "%";
+}
+
+</script>
+
+</body>
+</html>
